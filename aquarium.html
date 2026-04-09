@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <title>Акваріум</title>
+    <style>
+        body {
+        display: flex;
+        gap: 20px;
+        font-family: Arial, sans-serif;
+        }
+
+        #panel {
+        width: 200px;
+        border: 2px solid black;
+        padding: 10px;
+        }
+
+        .item {
+        border: 1px solid gray;
+        padding: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        text-align: center;
+        background: #f5f5f5;
+        }
+
+        canvas {
+        border: 2px solid black;
+        background-image: url(https://themes.webuniverseua.com/courses/jsNew/theme24/resources/aqua.jpg);
+        background-size: cover;
+        }
+    </style>
+</head>
+<body>
+    <div id="panel">
+        <h3>СТВОРИ СВІЙ АКВАРІУМ!</h3>
+        <div class="item" data-type="fish1">Fish 1</div>
+        <div class="item" data-type="fish2">Fish 2</div>
+        <div class="item" data-type="fish3">Fish 3</div>
+        <div class="item" data-type="plant">Plant</div>
+    </div>
+
+    <canvas id="canvas" width="900" height="500"></canvas>
+
+
+
+    <script>
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+
+        let objects = [];
+        let bubbles = [];
+        let draggingObject = null;
+
+        // -------------------
+        // Генератори кольору
+        // -------------------
+        function getRandomColor() {
+        const r = Math.floor(Math.random() * 256);
+        const g = Math.floor(Math.random() * 256);
+        const b = Math.floor(Math.random() * 256);
+        return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function getRandomGreen() {
+        const r = Math.floor(Math.random() * 80);
+        const g = 120 + Math.floor(Math.random() * 135);
+        const b = Math.floor(Math.random() * 80);
+        return `rgb(${r}, ${g}, ${b})`;
+        }
+
+         function getRandomPurple() {
+        const r = 120 + Math.floor(Math.random() * 135);
+        const g = Math.floor(Math.random() * 80);
+        const b = 120 + Math.floor(Math.random() * 135);
+        return `rgb(${r}, ${g}, ${b})`;
+        }
+        // -------------------
+        // Функції малювання риб
+        // -------------------
+        function drawFish1(x, y, color) {
+        ctx.fillStyle = color;
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.ellipse(x, y, 25, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x - 25, y);
+        ctx.lineTo(x - 40, y - 10);
+        ctx.lineTo(x - 40, y + 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(x + 10, y - 5, 3, 0, Math.PI * 2);
+        ctx.fillStyle = "black";
+        ctx.fill();
+        ctx.stroke();
+        }
+
+        function drawFish2(x, y, color) {
+        ctx.fillStyle = color;
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x - 18, y);
+        ctx.lineTo(x - 35, y - 10);
+        ctx.lineTo(x - 35, y + 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(x + 10, y - 5, 3, 0, Math.PI * 2);
+        ctx.fillStyle = "black";
+        ctx.fill();
+        ctx.stroke();
+        }
+
+        function drawFish3(x, y, color) {
+        ctx.fillStyle = color;
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.rect(x - 20, y - 10, 40, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x - 20, y);
+        ctx.lineTo(x - 35, y - 10);
+        ctx.lineTo(x - 35, y + 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(x + 10, y - 5, 3, 0, Math.PI * 2);
+        ctx.fillStyle = "black";
+        ctx.fill();
+        ctx.stroke();
+        }
+
+        // -------------------
+        // Функції малювання рослин 
+        // -------------------
+        function drawPlant(x, y, color, type){
+        ctx.strokeStyle=color
+        ctx.lineWidth=7
+
+        if(type===1){
+            ctx.beginPath()
+            ctx.moveTo(x,y)
+            ctx.bezierCurveTo(
+            x-Math.floor((Math.random()*5)+10),y-Math.floor((Math.random()*5)+30),
+            x+Math.floor((Math.random()*5)+10),y-Math.floor((Math.random()*5)+60),
+            x,y-Math.floor((Math.random()*5)+200)
+            )
+            ctx.stroke()
+        }
+
+        if(type===2){
+            ctx.beginPath()
+            ctx.moveTo(x,y)
+            ctx.bezierCurveTo(
+            x+Math.floor((Math.random()*5)+15),y-Math.floor((Math.random()*5)+40),
+            x-Math.floor((Math.random()*5)+10),y-Math.floor((Math.random()*5)+70),
+            x+Math.floor((Math.random()*5)+5),y-Math.floor((Math.random()*5)+180)
+            )
+            ctx.stroke()
+
+            ctx.beginPath()
+            ctx.moveTo(x,y)
+            ctx.bezierCurveTo(
+            x-Math.floor((Math.random()*5)+15),y-Math.floor((Math.random()*5)+40),
+            x+Math.floor((Math.random()*5)+10),y-Math.floor((Math.random()*5)+70),
+            x-Math.floor((Math.random()*5)+5),y-Math.floor((Math.random()*5)+110)
+            )
+            ctx.stroke()
+        }
+
+        if(type===3){
+            ctx.beginPath()
+            ctx.moveTo(x,y)
+            ctx.lineTo(x-Math.floor((Math.random()*5)+10),y-Math.floor((Math.random()*5)+150))
+            ctx.stroke()
+
+            ctx.beginPath()
+            ctx.moveTo(x,y)
+            ctx.lineTo(x+Math.floor((Math.random()*5)+10),y-Math.floor((Math.random()*5)+90))
+            ctx.stroke()
+        }
+        }
+
+        // -------------------
+        // Малювання бульбашок
+        // -------------------
+        function drawBubble(x, y){
+        ctx.beginPath()
+        ctx.arc(x, y, 5, 0, Math.PI*2)
+        ctx.fillStyle = "lightblue"
+        ctx.fill()
+        }
+
+        // -------------------
+        // Додавання об'єктів через панель (jQuery)
+        // -------------------
+        $(".item").click(function(){
+        const type = $(this).data("type");
+        var mycolor = getRandomColor;
+
+            if(type === "plant"){
+                mycolor = getRandomColor()
+            }
+            if(type === "fish1"){
+                mycolor = getRandomPurple()
+            }
+
+        objects.push({
+            type: type,
+            x: type === "plant" ? Math.random() * canvas.width : 100,
+            y: type === "plant" ? canvas.height : 100,
+            speed: 1 + Math.random()*2,
+            dx: 1,
+            dy: 1,
+            color: mycolor,
+            plantType: Math.floor(Math.random() * 3) + 1
+        });
+        });
+
+
+         
+        // -------------------
+        // Події миші
+        // -------------------
+        canvas.addEventListener("mousedown", e => {
+        const mx = e.offsetX;
+        const my = e.offsetY;
+        objects.forEach(obj => {
+            const dx = mx - obj.x;
+            const dy = my - obj.y;
+            if (Math.sqrt(dx*dx + dy*dy) < 30) draggingObject = obj;
+        });
+        });
+
+        canvas.addEventListener("mousemove", e => {
+        if(draggingObject){
+            draggingObject.x = e.offsetX;
+            draggingObject.y = e.offsetY;
+        }
+        });
+
+        canvas.addEventListener("mouseup", () => {
+        draggingObject = null;
+        });
+
+        // -------------------
+        // Рух риб
+        // -------------------
+        function updateObjects(){
+        objects.forEach(obj=>{
+            if(obj.type.includes("fish") && obj!==draggingObject){
+            obj.x += obj.speed * obj.dx
+            obj.y += obj.speed * obj.dy
+
+            if(obj.x < 20 || obj.x > canvas.width-20) obj.dx*=-1
+            if(obj.y < 20 || obj.y > canvas.height-20) obj.dy*=-1
+            }
+        });
+        }
+
+        // -------------------
+        // Малювання об'єктів
+        // -------------------
+        function drawObjects(){
+        objects.forEach(obj=>{
+            if(obj.type==="fish1") drawFish1(obj.x,obj.y,obj.color)
+            if(obj.type==="fish2") drawFish2(obj.x,obj.y,obj.color)
+            if(obj.type==="fish3") drawFish3(obj.x,obj.y,obj.color)
+            if(obj.type==="plant") drawPlant(obj.x,obj.y,obj.color,obj.plantType)
+        })
+        }
+
+        // -------------------
+        // Анімація бульбашок
+        // -------------------
+        function animateBubbles(){
+        bubbles.forEach((bubble,index)=>{
+            bubble.y -= bubble.speed
+            drawBubble(bubble.x,bubble.y)
+            if(bubble.y<0) bubbles.splice(index,1)
+        })
+
+        if(Math.random()<0.02){
+            bubbles.push({
+            x: Math.random()*canvas.width,
+            y: canvas.height,
+            speed: 1+Math.random()*2
+            })
+        }
+        }
+
+        // -------------------
+        // Основна функція анімації
+        // -------------------
+        function animate(){
+        ctx.clearRect(0,0,canvas.width,canvas.height)
+        updateObjects()
+        drawObjects()
+        animateBubbles()
+        requestAnimationFrame(animate)
+        }
+
+        animate()
+    </script>
+</body>
+</html>
